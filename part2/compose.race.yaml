@@ -1,0 +1,5 @@
+services:
+  app:
+    command: ["python", "-m", "experiments.server_unlocked"]
+    volumes:
+      - ./experiments:/app/experiments:ro
