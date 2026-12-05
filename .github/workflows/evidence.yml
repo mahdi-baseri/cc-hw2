@@ -1,0 +1,33 @@
+name: Docker evidence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  experiments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run Docker experiments
+        env:
+          OWNER: ${{ github.repository_owner }}
+          COMPOSE_PROJECT_NAME: hw2-evidence
+        run: bash tools/docker_evidence.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docker-evidence
+          path: output/evidence/
+          retention-days: 7
