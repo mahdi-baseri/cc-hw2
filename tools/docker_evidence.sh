@@ -20,7 +20,7 @@ port="$(docker image inspect gosonic/sonic:latest --format '{{json .Config.Expos
 docker run -d --name cc-hello -p "8080:$port" gosonic/sonic:latest
 docker run -d --name cc-hello-second -p "8081:$port" gosonic/sonic:latest
 for host_port in 8080 8081; do
-  curl --retry 10 --retry-delay 1 --retry-connrefused -fsS "http://localhost:$host_port/" -o "output/evidence/sonic-$host_port.html"
+  curl --retry 10 --retry-delay 1 --retry-connrefused --retry-all-errors -fsS "http://localhost:$host_port/" -o "output/evidence/sonic-$host_port.html"
 done
 docker logs cc-hello
 docker ps
@@ -41,7 +41,7 @@ python -m pip install -r requirements-dev.txt
 pytest
 printf 'APP_PORT=8000\n' > .env
 docker compose -f compose.single.yaml up -d --build
-curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://localhost:8000/health
+curl --retry 10 --retry-delay 1 --retry-connrefused --retry-all-errors -fsS http://localhost:8000/health
 curl -fsS -H 'Content-Type: application/json' -d '{"name":"Ali"}' http://localhost:8000/join
 curl -fsS -H 'Content-Type: application/json' -d '{"name":"Sara"}' http://localhost:8000/join
 curl -fsS -X POST http://localhost:8000/next
@@ -52,7 +52,7 @@ docker stats --no-stream
 docker compose -f compose.single.yaml rm -sf app
 docker compose -f compose.single.yaml up -d app
 docker compose -f compose.single.yaml exec -T app cat /data/queue.txt
-curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://localhost:8000/health
+curl --retry 10 --retry-delay 1 --retry-connrefused --retry-all-errors -fsS http://localhost:8000/health
 curl -fsS -X POST http://localhost:8000/next
 docker compose -f compose.single.yaml down
 
